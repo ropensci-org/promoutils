@@ -4,7 +4,7 @@
 \alias{slack_permalink}
 \title{Create a permalink for a Slack message}
 \usage{
-slack_permalink(ts, channel = NULL)
+slack_permalink(ts, channel = NULL, channel_id = NULL)
 }
 \arguments{
 \item{ts}{Numeric. Timestamp to identify the messages}

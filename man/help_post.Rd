@@ -31,6 +31,7 @@ h <- help_fetch()
 help_preview(h)
 # Review and note issues to skip
 
-help_post(h, skip = c(1:6), dry_run = TRUE)  # For non-interactive examples
+help_post(h, skip = c(1), dry_run = TRUE)  # For non-interactive examples
+help_post(h, skip = c(1:6,8:9))  # To post and record postings to disk
 \dontshow{\}) # examplesIf}
 }

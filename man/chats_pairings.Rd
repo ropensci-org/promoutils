@@ -59,8 +59,6 @@ chats_pairings(s)
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 s <- chats_signups()
 p <- chats_pairings(s)
-
-# Once happy with the pairings, save them
-p <- chats_pairings(s, save = TRUE)
+chats_save(p) # Save to cache to record current pairings
 \dontshow{\}) # examplesIf}
 }

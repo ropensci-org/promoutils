@@ -74,5 +74,7 @@ export(url_from_path)
 export(wordlist_create)
 export(wordlist_update)
 export(yaml_extract)
-importFrom(rlang,.data)
-importFrom(rlang,.env)
+importFrom(rlang,
+  .data,
+  .env
+)

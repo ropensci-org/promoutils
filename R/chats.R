@@ -419,7 +419,7 @@ chats_trios <- function(pairs, candidates, s) {
 #' @returns Nothing
 #'
 #' @noRd
-#' @examples
+
 chats_save <- function(pairs) {
   # Store trios as three pairs
   trios <- dplyr::filter(pairs, !is.na(.data$id_3))
