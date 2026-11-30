@@ -6,6 +6,7 @@
 \usage{
 chats_announce(
   when = NULL,
+  extra = "",
   channel = "coffee-chats",
   dry_run = TRUE,
   test_run = FALSE
@@ -13,6 +14,9 @@ chats_announce(
 }
 \arguments{
 \item{when}{Character or Date/time. When to post announcement.}
+
+\item{extra}{Character. Extra text to include as a separate paragraph below
+the main body.}
 
 \item{channel}{Character. Channel name to make announcement in.}
 
@@ -28,7 +32,12 @@ Announce/remind people about chats
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+chats_announce(when = "now") # Dry-run
 chats_announce(when = "now", test_run = TRUE)
+chats_announce(
+  when = "now",
+  extra = "We're announcing the December session a smidge early to give more time before people start taking holidays."
+)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

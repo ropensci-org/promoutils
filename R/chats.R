@@ -1,6 +1,8 @@
 #' Announce/remind people about chats
 #'
 #' @param when Character or Date/time. When to post announcement.
+#' @param extra Character. Extra text to include as a separate paragraph below
+#'   the main body.
 #' @param channel Character. Channel name to make announcement in.
 #'
 #' @inheritParams common_docs
@@ -13,9 +15,14 @@
 #' @examplesIf interactive()
 #' chats_announce(when = "now") # Dry-run
 #' chats_announce(when = "now", test_run = TRUE)
+#' chats_announce(
+#'   when = "now",
+#'   extra = "We're announcing the December session a smidge early to give more time before people start taking holidays."
+#' )
 
 chats_announce <- function(
   when = NULL,
+  extra = "",
   channel = "coffee-chats",
   dry_run = TRUE,
   test_run = FALSE
@@ -50,7 +57,9 @@ If you would like to participate, please respond with an appropriate emoji so we
 {langs}
 
 Please sign up by *{due}* to be considered in this round.
-See this channel's pinned message for more details."
+See this channel's pinned message for more details.
+  
+{extra}"
   )
 
   ts <- slack_posts_write(
