@@ -89,11 +89,42 @@ test_that("cw_socials()", {
     "bluesky" = "",
     "slack" = ""
   )
+
   expect_output(
     cw_socials(
       deets = d,
       host = s,
       cohost = s,
+      which = c("buffer_hour", "buffer_week"),
+      post_time = NULL,
+      dry_run = TRUE
+    )
+  )
+})
+
+test_that("cw_slack()", {
+  d <- data.frame(
+    theme = "test",
+    time = "Next week",
+    date_local = lubridate::as_datetime("2025-07-01 10:00:00"),
+    action1 = "test",
+    event_url = "https"
+  )
+  s <- list(
+    "linkedin" = "Test ",
+    "mastodon" = "@test",
+    "bluesky" = "",
+    "slack" = "UXXXXXX"
+  )
+
+  expect_output(
+    cw_slack(
+      deets = d,
+      host = s,
+      cohost = s,
+      which = c("slack_hour", "slack_week", "sister_slack_week"),
+      post_time = NULL,
+      posters_tz = Sys.timezone(),
       dry_run = TRUE
     )
   )

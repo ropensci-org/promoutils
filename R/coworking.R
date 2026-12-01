@@ -173,9 +173,12 @@ cw_times <- function(details) {
 #' @param cohost List. Named list of social media handles for the cohost. must include
 #'   "mastodon", "bluesky", "linkedin", and "slack". Where there is no handle,
 #'   use the cohost's full name.
+#' @param post_time Character/Time. Time at which to post. If NULL, time is set
+#'   by 1 week or 1 hour before the event date.
 #' @param posters_tz Character. Timezone of poster. Required for getting the
 #'   time at which to post Slack messages as these are posted in the local
 #'   timezone.
+#' @param which Character Vector. List of posts to make.
 #' @param branch Character. Branch name if not on main.
 #'
 #' @inheritParams common_docs
@@ -215,7 +218,15 @@ cw_posts <- function(
     "bluesky" = "@steffilazerte.bsky.social"
   ),
   cohost,
+  post_time = NULL,
   posters_tz = Sys.timezone(),
+  which = c(
+    "buffer_week",
+    "buffer_hour",
+    "slack_week",
+    "slack_hour",
+    "sister_slack_week"
+  ),
   test_run = FALSE,
   dry_run = FALSE,
   print = TRUE,
@@ -329,19 +340,43 @@ cw_posts <- function(
 
   Sys.sleep(1) # Give time for event to open first
 
-  cw_socials(deets, host, cohost, dry_run)
-  cw_slack(deets, posters_tz, host, cohost, test_run, dry_run, print)
+  cw_socials(deets, host, cohost, post_time, which, dry_run)
+  cw_slack(
+    deets,
+    posters_tz,
+    host,
+    cohost,
+    post_time,
+    which,
+    test_run,
+    dry_run,
+    print
+  )
 
   invisible()
 }
 
-cw_socials <- function(deets, host, cohost, dry_run) {
-  purrr::walk(c("week", "hour"), \(t) {
+cw_socials <- function(deets, host, cohost, post_time, which, dry_run) {
+  w <- stringr::str_subset(which, "buffer") |>
+    stringr::str_extract("week|hour")
+
+  if (length(w) == 0) {
+    return(NULL)
+  }
+
+  purrr::walk(w, \(t) {
     template <- if (t == "week") "cw_social_week" else "cw_social_hour"
     before <- if (t == "week") lubridate::weeks(1) else lubridate::hours(1)
 
     body <- glue::glue_data(deets, template(template), .sep = "\n")
     time <- deets$date_local[1] - before
+    if (!is.null(post_time)) {
+      if (is.character(post_time)) {
+        time <- lubridate::ymd_hm(post_time, tz = Sys.timezone())
+      } else {
+        time <- post_time
+      }
+    }
 
     buffer_posts_write(
       body = body,
@@ -358,6 +393,8 @@ cw_slack <- function(
   posters_tz,
   host,
   cohost,
+  post_time,
+  which,
   test_run = FALSE,
   dry_run = FALSE,
   print = FALSE
@@ -374,27 +411,46 @@ cw_slack <- function(
 
   channels <- if (test_run) "#testing-api" else c("#general", "#co-working")
 
-  purrr::walk(c("week", "hour"), \(t) {
-    template <- if (t == "week") "cw_slack_week" else "cw_slack_hour"
-    before <- if (t == "week") lubridate::weeks(1) else lubridate::hours(1)
+  w <- stringr::str_subset(which, "^slack") |>
+    stringr::str_extract("week|hour")
 
-    body <- glue::glue_data(deets, template(template), .sep = "\n")
-    time <- deets$date_local[1] - before
-    time <- lubridate::with_tz(time, posters_tz)
+  if (length(w) > 0) {
+    purrr::walk(w, \(t) {
+      template <- if (t == "week") "cw_slack_week" else "cw_slack_hour"
+      before <- if (t == "week") lubridate::weeks(1) else lubridate::hours(1)
 
-    for (c in channels) {
-      slack_posts_write(body, time, posters_tz, channel = c, dry_run)
-    }
-  })
+      body <- glue::glue_data(deets, template(template), .sep = "\n")
+      time <- deets$date_local[1] - before
+      time <- lubridate::with_tz(time, posters_tz)
 
-  # Use linkedin handle for Sister Slacks (i.e. Full names)
-  body_sister <- glue::glue_data(
-    deets,
-    template("cw_slack_sister"),
-    .sep = "\n"
-  )
-  copy(body_sister, "Sister-Slack messages", print = print)
-  cli::cli_alert_info("Post on {deets$date_local[1] - lubridate::weeks(2)}")
+      if (!is.null(post_time)) {
+        if (is.character(post_time)) {
+          time <- lubridate::ymd_hm(post_time, tz = posters_tz)
+        } else {
+          time <- post_time
+        }
+      }
+
+      if (is.null(post_time)) {
+        time <- lubridate::ymd_hm(post_time)
+      }
+
+      for (c in channels) {
+        slack_posts_write(body, time, posters_tz, channel = c, dry_run)
+      }
+    })
+  }
+
+  if ("sister_slack_week" %in% which) {
+    # Use linkedin handle for Sister Slacks (i.e. Full names)
+    body_sister <- glue::glue_data(
+      deets,
+      template("cw_slack_sister"),
+      .sep = "\n"
+    )
+    copy(body_sister, "Sister-Slack messages", print = print)
+    cli::cli_alert_info("Post on {deets$date_local[1] - lubridate::weeks(2)}")
+  }
 }
 
 #' Schedule 1-hour before messages on rOpenSci Slack

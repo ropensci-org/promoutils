@@ -1,6 +1,7 @@
 # 0.8.0
 
 - Add functions to support Coffee Chats
+- Add argument to override time and which posts for coworking social media posts
 
 # 0.7.1
 
