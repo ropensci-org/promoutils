@@ -333,7 +333,7 @@ check_buff_dups <- function(body, when, channel) {
   body <- paste0(body, collapse = "|")
 
   s <- buffer_posts_list()
-  if (nrow(s) > 0) {
+  if (nrow(s)) {
     s <- s |>
       dplyr::mutate(
         dueAt = tidyr::replace_na(.data$dueAt, ""),
@@ -349,12 +349,13 @@ check_buff_dups <- function(body, when, channel) {
       )
   }
 
-  if (nrow(s) > 0) {
+  if (nrow(s)) {
     cli::cli_inform(
       "Skip... Similar post(s) for the same time on the same platform ({channel})."
     )
     return(TRUE)
   }
+
   FALSE
 }
 

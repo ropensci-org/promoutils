@@ -9,7 +9,10 @@ cw_posts(
   host = list(mastodon = "@steffilazerte@fosstodon.org", slack = "UNRAUCMTK", linkedin =
     "Steffi LaZerte", bluesky = "@steffilazerte.bsky.social"),
   cohost,
+  post_time = NULL,
   posters_tz = Sys.timezone(),
+  which = c("buffer_week", "buffer_hour", "slack_week", "slack_hour",
+    "sister_slack_week"),
   test_run = FALSE,
   dry_run = FALSE,
   print = TRUE,
@@ -27,9 +30,14 @@ use the host's full name.}
 "mastodon", "bluesky", "linkedin", and "slack". Where there is no handle,
 use the cohost's full name.}
 
+\item{post_time}{Character/Time. Time at which to post. If NULL, time is set
+by 1 week or 1 hour before the event date.}
+
 \item{posters_tz}{Character. Timezone of poster. Required for getting the
 time at which to post Slack messages as these are posted in the local
 timezone.}
+
+\item{which}{Character Vector. List of posts to make.}
 
 \item{test_run}{Logical. Whether to do a test run (i.e. post to a test area).}
 

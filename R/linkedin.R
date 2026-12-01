@@ -218,7 +218,7 @@ li_auth <- function() {
 #' Performs an httr2 request but also catches specific error statuses related
 #' to needing to update the LinkedIn API (makes it easier to see what's wrong).
 #'
-#' @param req
+#' @param req httr2 request
 #'
 #' @returns httr2 request
 #'

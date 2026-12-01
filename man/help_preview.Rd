@@ -4,7 +4,7 @@
 \alias{help_preview}
 \title{Prepare help-wanted posts}
 \usage{
-help_preview(help)
+help_preview(h)
 }
 \arguments{
 \item{help}{Data frame. Formatted help-wanted issues including social media
