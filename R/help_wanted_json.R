@@ -42,7 +42,10 @@ hw_issues <- function(
     glue::glue_collapse(sep = ",")
 
   pkgs <- pkgs_ru() |>
-    dplyr::filter(!.data$package %in% .env$pkgs_ignore)
+    dplyr::filter(!.data$package %in% .env$pkgs_ignore) |>
+    dplyr::mutate(
+      maintainer_name = stringr::str_remove(.data$maintainer_name, "\\.$")
+    )
 
   repos <- pkgs |>
     dplyr::filter(!stringr::str_detect(.data$owner, "ropensci")) |>
@@ -73,20 +76,29 @@ hw_issues <- function(
     .limit = Inf
   )$items
 
+  f <- function(repo) {
+    gh::gh(
+      "/search/issues",
+      q = glue::glue(
+        'repo:{r} label:{labels_gh} state:open updated:>={min_date}'
+      ),
+      .progress = TRUE,
+      .max_rate = throttle,
+      .limit = Inf
+    )$items
+  }
+
+  fetch_issues <- purrr::insistently(
+    f,
+    rate = purrr::rate_delay(pause = 1, max_times = 2)
+  )
+
   # Non-ropensci repos (get specific)
   i_extra <- purrr::map(repos, \(r) {
-    tryCatch(
-      gh::gh(
-        "/search/issues",
-        q = glue::glue(
-          'repo:{r} label:{labels_gh} state:open updated:>={min_date}'
-        ),
-        .progress = TRUE,
-        .max_rate = throttle,
-        .limit = Inf
-      )$items,
-      error = \(e) cli::cli_warn("Could not fetch issues for repo: {r}")
-    )
+    tryCatch(fetch_issues(r), error = \(e) {
+      cli::cli_warn("Could not fetch issues for repo: {r}\n{e}")
+      NULL
+    })
   }) |>
     purrr::compact() |>
     purrr::list_flatten()
@@ -121,6 +133,11 @@ hw_issues <- function(
       )
     }) |>
     purrr::list_rbind()
+
+  if (nrow(i) == 0) {
+    cli::cli_inform("No new issues found")
+    return(invisible())
+  }
 
   # Filter to those in pkgs and get maintainer names/github
   i <- i |>

@@ -1,6 +1,6 @@
 Package: promoutils
 Title: Utilities for Promoting rOpenSci
-Version: 0.7.1
+Version: 0.7.2
 Authors@R: c(
   person("Steffi", "LaZerte", role = c("aut", "cre"), email = "sel@steffilazerte.ca",
            comment = c(ORCID = "0000-0002-7690-8360")),
@@ -11,7 +11,6 @@ License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports: 
     cli,
     clipr,
@@ -24,7 +23,7 @@ Imports:
     jsonlite,
     lubridate,
     memoise (>= 2.0.1),
-    monarch (>= 0.1.0),
+    monarch (>= 0.1.1),
     purrr,
     readr,
     rlang,
@@ -54,3 +53,4 @@ Remotes:
     ropensci-org/monarch
 Config/Needs/website: rmarkdown
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1
